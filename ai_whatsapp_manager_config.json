@@ -1,0 +1,344 @@
+{
+  "product": {
+    "name": "AI WhatsApp Ordering & Reservation Manager",
+    "version": "1.0.0",
+    "description": "Configuration manifest for deploying an AI-first WhatsApp ordering and reservation system for restaurants. This JSON contains example templates, menu schema, workflows, integration placeholders, and license/pricing guidance to support a one-time sale deployment."
+  },
+  "metadata": {
+    "author": "amarpalsingh",
+    "created_at": "2025-08-30T20:00:00+05:30",
+    "timezone": "Asia/Kolkata",
+    "locale": "en_IN",
+    "default_currency": "INR"
+  },
+  "integrations": {
+    "whatsapp": {
+      "provider": "whatsapp_cloud_or_twilio",
+      "meta_whatsapp_cloud": {
+        "enabled": true,
+        "app_id": "<META_APP_ID>",
+        "app_secret": "<META_APP_SECRET>",
+        "phone_number_id": "<PHONE_NUMBER_ID>",
+        "callback_url": "https://yourdomain.com/webhooks/whatsapp"
+      },
+      "twilio_whatsapp": {
+        "enabled": false,
+        "account_sid": "<TWILIO_ACCOUNT_SID>",
+        "auth_token": "<TWILIO_AUTH_TOKEN>",
+        "from_number": "<TWILIO_WHATSAPP_NUMBER>",
+        "callback_url": "https://yourdomain.com/webhooks/twilio_whatsapp"
+      },
+      "business_profile": {
+        "name": "Your Restaurant Name",
+        "address": "Street, City, State, PIN",
+        "description": "Short description shown on WhatsApp Business profile"
+      }
+    },
+    "payments": {
+      "razorpay": {
+        "enabled": false,
+        "key_id": "<RAZORPAY_KEY_ID>",
+        "key_secret": "<RAZORPAY_SECRET>"
+      },
+      "stripe": {
+        "enabled": false,
+        "publishable_key": "<STRIPE_PUBLISHABLE_KEY>",
+        "secret_key": "<STRIPE_SECRET_KEY>"
+      }
+    },
+    "pos": {
+      "supported": false,
+      "adapters": [
+        {
+          "name": "POSPlaceholder",
+          "type": "adapter",
+          "description": "Add adapter to integrate with existing POS for real-time sales/inventory sync",
+          "config": {}
+        }
+      ]
+    },
+    "sms_email": {
+      "email_provider": {
+        "provider": "smtp",
+        "config": {
+          "host": "<SMTP_HOST>",
+          "port": 587,
+          "username": "<SMTP_USER>",
+          "password": "<SMTP_PASS>"
+        }
+      },
+      "sms_provider": {
+        "enabled": false,
+        "provider_name": "<SMS_PROVIDER>",
+        "api_key": "<SMS_API_KEY>"
+      }
+    }
+  },
+  "menu_schema": {
+    "menu_id": "default_menu_001",
+    "name": "Main Menu",
+    "currency": "INR",
+    "categories": [
+      {
+        "id": "cat_starters",
+        "name": "Starters",
+        "items": [
+          {
+            "id": "item_veg_soup",
+            "name": "Veg Soup",
+            "description": "Comforting vegetable broth with seasonal veggies",
+            "price": 149,
+            "available": true,
+            "prep_time_minutes": 10,
+            "modifiers": [
+              {
+                "id": "size",
+                "type": "single",
+                "options": [
+                  {
+                    "key": "regular",
+                    "label": "Regular",
+                    "price_delta": 0
+                  },
+                  {
+                    "key": "large",
+                    "label": "Large",
+                    "price_delta": 50
+                  }
+                ]
+              },
+              {
+                "id": "add_on_noodles",
+                "type": "boolean",
+                "label": "Add noodles",
+                "price_delta": 30
+              }
+            ],
+            "image_url": ""
+          }
+        ]
+      }
+    ],
+    "tax_percent": 5,
+    "service_charge_percent": 0
+  },
+  "whatsapp_templates": {
+    "reservation_confirmation": {
+      "language": "en",
+      "template_name": "reservation_confirmation",
+      "text": "Hi {{customer_name}}! Your table is confirmed for {{date}} at {{time}} for {{party_size}} guests. Reply YES to confirm or CHANGE to modify.",
+      "buttons": [
+        "YES",
+        "CHANGE"
+      ]
+    },
+    "order_confirmation": {
+      "language": "en",
+      "template_name": "order_confirmation",
+      "text": "Thanks {{customer_name}}! We received your order #{{order_id}}. Estimated ready time: {{eta_minutes}} minutes. Pay: {{payment_link_or_text}}"
+    },
+    "waitlist_notify": {
+      "language": "en",
+      "template_name": "waitlist_notify",
+      "text": "Hi {{customer_name}}, your table is ready now. Please come to the host stand. If you're delayed, reply LATE and we'll hold it.",
+      "buttons": [
+        "I'M ON MY WAY",
+        "LATE"
+      ]
+    },
+    "faq_quick_replies": {
+      "language": "en",
+      "template_name": "faq_quick_replies",
+      "text": "How can we help? Choose an option:",
+      "quick_replies": [
+        "Menu",
+        "Opening Hours",
+        "Location",
+        "Contact"
+      ]
+    }
+  },
+  "reservation_rules": {
+    "max_advance_days": 30,
+    "slot_interval_minutes": 15,
+    "auto_hold_minutes_after_booking": 10,
+    "auto_cancel_if_no_confirm_minutes": 30,
+    "overbooking_tolerance_percent": 5,
+    "table_allocation_strategy": "best_fit",
+    "table_config": [
+      {
+        "table_id": "T1",
+        "capacity": 2,
+        "location": "window"
+      },
+      {
+        "table_id": "T2",
+        "capacity": 4,
+        "location": "center"
+      },
+      {
+        "table_id": "T3",
+        "capacity": 6,
+        "location": "private"
+      }
+    ],
+    "waitlist": {
+      "enabled": true,
+      "max_queue_length": 50,
+      "notify_before_seconds": 300
+    }
+  },
+  "order_flow": {
+    "incoming_message_handler": {
+      "intent_detection": {
+        "method": "hybrid",
+        "rules": [
+          {
+            "pattern": "reserve",
+            "intent": "make_reservation"
+          },
+          {
+            "pattern": "book table",
+            "intent": "make_reservation"
+          },
+          {
+            "pattern": "order",
+            "intent": "make_order"
+          },
+          {
+            "pattern": "menu",
+            "intent": "show_menu"
+          }
+        ]
+      },
+      "fallback": "connect_to_human"
+    },
+    "make_reservation": {
+      "steps": [
+        "ask_for_date_time_party_size",
+        "check_availability",
+        "reserve_temporary_slot",
+        "send_reservation_confirmation_template",
+        "await_customer_confirmation_or_payment"
+      ]
+    },
+    "make_order": {
+      "steps": [
+        "present_menu_or_quick_recommendations",
+        "collect_item_choices_and_modifiers",
+        "calculate_total_include_taxes_and_service",
+        "send_order_confirmation_with_eta",
+        "optionally_request_payment",
+        "send_ready_notifications"
+      ]
+    },
+    "payment_workflow": {
+      "modes_supported": [
+        "on_spot_cash",
+        "prepay_link"
+      ],
+      "prepay_flow": [
+        "generate_payment_link",
+        "send_payment_link_via_whatsapp_template",
+        "mark_order_paid_on_webhook"
+      ]
+    }
+  },
+  "ai_prompts": {
+    "system_prompt": "You are a helpful restaurant WhatsApp assistant. Be brief, polite, confirm choices, and push gentle upsells when appropriate. When handling reservations, ask only required questions. Validate date/time and party size. Use available menu items, modifiers and prices from the provided menu schema.",
+    "upsell_prompt_template": "Customer ordered: {{items}}. Suggest 1–2 relevant add-ons or combos that increase average order value by ~10–20%. Be concise and friendly.",
+    "faq_prompt_template": "Customer asked: {{customer_message}}. Answer in 1–2 short sentences. If it is a booking or order, route to that flow."
+  },
+  "webhooks": {
+    "order_created": "https://yourdomain.com/webhooks/order_created",
+    "payment_status": "https://yourdomain.com/webhooks/payment_status",
+    "reservation_confirmed": "https://yourdomain.com/webhooks/reservation_confirmed",
+    "message_received": "https://yourdomain.com/webhooks/message_received",
+    "ai_response": "https://yourdomain.com/webhooks/ai_response"
+  },
+  "dashboard_settings": {
+    "admin_users": [
+      {
+        "id": "admin_1",
+        "name": "Manager",
+        "email": "manager@restaurant.com",
+        "role": "manager"
+      }
+    ],
+    "time_format_24h": true,
+    "reporting": {
+      "daily_sales_email": "manager@restaurant.com",
+      "low_stock_threshold": 5,
+      "kpi_metrics": [
+        "orders_per_day",
+        "avg_order_value",
+        "no_show_rate"
+      ]
+    },
+    "ui_preferences": {
+      "theme": "light",
+      "language": "en"
+    }
+  },
+  "deployment": {
+    "hosting_recommendation": "VPS or cloud (DigitalOcean / AWS EC2 / Railway / Vercel for frontend + serverless functions). Use HTTPS and a valid SSL certificate.",
+    "scaling_notes": "Use a managed Postgres (Supabase) for real-time notifications. Use a Redis cache for session tracking and rate limiting."
+  },
+  "security": {
+    "auth": {
+      "jwt_secret": "<JWT_SECRET>"
+    },
+    "rate_limit_per_phone_per_minute": 5,
+    "data_retention_days": 365,
+    "gdpr_like_settings": {
+      "store_consent": true,
+      "allow_data_deletion_request_url": "https://yourdomain.com/privacy/delete"
+    }
+  },
+  "pricing_and_license": {
+    "recommended_one_time_price": {
+      "small_restaurant": 65000,
+      "mid_size": 150000,
+      "large": 350000
+    },
+    "currency": "INR",
+    "optional_annual_support_percent_of_price": 0.1,
+    "license_terms": "One-time perpetual license for the deployed instance. Annual support and upgrades available separately.",
+    "payment_terms": "50% upfront, 50% on acceptance or within 30 days"
+  },
+  "support_and_onboarding": {
+    "training_hours_included": 6,
+    "onsite_or_remote_setup": "remote",
+    "documentation_url": "https://yourdomain.com/docs",
+    "support_email": "support@yourdomain.com",
+    "sla_response_hours": 24
+  },
+  "examples": {
+    "sample_reservation_payload": {
+      "customer_name": "Rahul",
+      "phone": "+919876543210",
+      "date": "2025-09-05",
+      "time": "19:30",
+      "party_size": 4,
+      "special_requests": "Window seat if possible"
+    },
+    "sample_order_payload": {
+      "customer_name": "Meera",
+      "phone": "+919812345678",
+      "items": [
+        {
+          "item_id": "item_veg_soup",
+          "qty": 2,
+          "modifiers": [
+            {
+              "id": "size",
+              "value": "large"
+            }
+          ]
+        }
+      ],
+      "total_amount": 358,
+      "payment_mode": "on_spot_cash"
+    }
+  }
+}
